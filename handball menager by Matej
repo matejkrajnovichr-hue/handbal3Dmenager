@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MANAGER HANDBALL 3D - POPRAVLJENO</title>
+<style>
+body{font-family:Arial;background:#111;color:white;text-align:center;padding:12px}
+h1{color:#ff0000}
+.kartica{background:#222;padding:12px;border-radius:12px;margin:8px;border:2px solid #444}
+button{padding:14px 16px;font-size:18px;border:0;border-radius:10px;margin:4px;font-weight:bold;cursor:pointer}
+.zeleni{background:#00c853;color:white;width:90%}
+.crveni{background:#ff0000;color:white;width:95%;font-size:24px}
+.zuti{background:#ffcc00;color:black}
+#izvjesce{background:#fff;color:#000;padding:15px;border-radius:12px;text-align:left;white-space:pre-line;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>🇭🇷 MANAGER HANDBALL 3D - FIX 🇭🇷</h1>
+<p>Reputacija: <span id="rep">70</span> | Novac: <span id="novac">1000</span> € | Kadar: <span id="broj">0</span>/7</p>
+
+<h2>⚔️ UTAKMICA - ODMAH OVDJE!</h2>
+<select id="protivnik" style="padding:12px;font-size:18px;width:95%">
+<option value="Zeleni Majmunski Otoci,20">Zeleni Majmunski Otoci (slabi)</option>
+<option value="Njemacka,75">Njemačka (jaki)</option>
+<option value="Danska,95">Danska (najjači)</option>
+</select><br>
+<button class="crveni" onclick="igraj()">▶️ IGRAJ - STISNI OVDJE!</button>
+
+<h2>📞 POZOVI U REPKU - ODMAH OVDJE!</h2>
+<div id="igraci"></div>
+
+<h2>🏟️ UNAPRIJEDI TIM</h2>
+<button class="zuti" onclick="kupi('stadion',500)">🏟️ STADION - 500€ (+10 rep)</button><br>
+<button class="zuti" onclick="kupi('trening',400)">💪 TRENING - 400€ (+8 rep)</button><br>
+<button class="zuti" onclick="kupi('dvorana',300)">🏀 DVORANA - 300€ (+5 rep)</button>
+
+<div id="izvjesce">Ovdje će doći izvješće...</div>
+
+<script>
+let rep=70, novac=1000, pozvani=[];
+let pool=[
+{ime:"Domagoj Duvnjak",snaga:85,repka:"HRV"},
+{ime:"Luka Cindric",snaga:82,repka:"HRV"},
+{ime:"Ivan Martinovic",snaga:80,repka:"HRV"},
+{ime:"Filip Glavas",snaga:78,repka:"HRV"},
+{ime:"Mathias Gidsel",snaga:99,repka:"DAN"},
+{ime:"Simon Pytlick",snaga:97,repka:"DAN"},
+{ime:"Dika Mem",snaga:95,repka:"FRA"},
+{ime:"Zoran Majmunovic",snaga:25,repka:"ZELENI OTOCI"},
+];
+function prikazi(){
+document.getElementById('rep').innerText=rep;
+document.getElementById('novac').innerText=novac;
+document.getElementById('broj').innerText=pozvani.length;
+let html="";
+pool.forEach((ig,i)=>{
+let je=pozvani.includes(ig.ime);
+html+=`<div class="kartica">${ig.ime} - Snaga: ${ig.snaga} - ${ig.repka} ${je?"✅ U REPKI":""}<br><button class="zeleni" onclick="pozovi(${i})" ${je?"disabled":""}>📞 POZOVI ${ig.ime}</button></div>`;
+});
+document.getElementById('igraci').innerHTML=html;
+}
+function pozovi(i){
+let ig=pool[i];
+if(pozvani.length>=7){alert("Vec imas 7!");return;}
+if(ig.snaga-rep>15){alert("❌ "+ig.ime+" TE JE ODBIO! Treba ti veca reputacija!");return;}
+pozvani.push(ig.ime);
+document.getElementById('izvjesce').innerText="✅ "+ig.ime+" JE PRIHVATIO!";
+prikazi();
+}
+function kupi(tip,cijena){
+if(novac<cijena){alert("Nemas novca!");return;}
+novac-=cijena;
+if(tip=='stadion') rep+=10;
+if(tip=='trening') rep+=8;
+if(tip=='dvorana') rep+=5;
+document.getElementById('izvjesce').innerText="🏟️ Unaprijedio si "+tip+"! Rep ti je sad "+rep;
+prikazi();
+}
+function igraj(){
+if(pozvani.length<3){alert("Pozovi barem 3 igraca prvo! Stisni POZOVI dolje!");return;}
+let p=document.getElementById('protivnik').value.split(",");
+let imeProt=p[0]; let snagaProt=parseInt(p[1]);
+let nasa=rep+pozvani.length*3+Math.floor(Math.random()*15);
+let mi=Math.floor(nasa/3+Math.random()*5);
+let oni=Math.floor(snagaProt/3+Math.random()*5);
+let pob=mi>oni; let zar=pob?600:200; novac+=zar; if(pob) rep+=3;
+let iz="📋 HRVATSKA vs "+imeProt+"\nREZULTAT: "+mi+" : "+oni+"\n"+(pob?"🏆 POBJEDA!":"❌ PORAZ!")+"\n\nSTRELCI:\n";
+pozvani.forEach(im=>{iz+="- "+im+": "+Math.floor(Math.random()*6)+" golova\n";});
+iz+="\nZARADA: +"+zar+"€\nNOVA REPUTACIJA: "+rep;
+document.getElementById('izvjesce').innerText=iz;
+prikazi();
+}
+prikazi();
+</script>
+</body>
+</html>
