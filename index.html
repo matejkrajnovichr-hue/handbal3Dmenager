@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MANAGER HANDBALL 3D - HRVATSKA</title>
+<style>
+body{font-family:Arial;background:#111;color:white;text-align:center;padding:12px}
+h1{color:#ff0000}
+.kartica{background:#222;padding:12px;border-radius:12px;margin:8px;border:2px solid #444}
+button{padding:12px 16px;font-size:16px;border:0;border-radius:10px;margin:4px;font-weight:bold}
+.zeleni{background:#00c853;color:white}
+.plavi{background:#0066ff;color:white}
+.zuti{background:#ffcc00;color:black}
+.crveni{background:#ff0000;color:white}
+#izvjesce{background:#fff;color:#000;padding:15px;border-radius:12px;text-align:left;white-space:pre-line;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>🇭🇷 MANAGER HANDBALL 3D 🇭🇷</h1>
+<p><b>REPRESENTACIJA: HRVATSKA</b> | Reputacija: <span id="rep">70</span> | Novac: <span id="novac">1000</span> €</p>
+<p>Pozvani igrači: <span id="broj">0</span>/7</p>
+
+<h2>📞 POZOVI U REPKU</h2>
+<div id="igraci"></div>
+
+<h2>🏟️ UNAPRIJEDI TIM</h2>
+<div class="kartica">
+<button class="zuti" onclick="kupi('stadion',500)">🏟️ STADION - 500€ (+10 reputacija)</button><br>
+<button class="zuti" onclick="kupi('trening',400)">💪 TRENING CENTAR - 400€ (+8 reputacija)</button><br>
+<button class="zuti" onclick="kupi('dvorana',300)">🏀 DVORANA - 300€ (+5 reputacija)</button>
+</div>
+
+<h2>⚔️ UTAKMICA</h2>
+<select id="protivnik" style="padding:12px;font-size:18px;width:90%">
+<option value="Zeleni Južnoafrički Majmunski Otoci,20">Zeleni Južnoafrički Majmunski Otoci (slabi)</option>
+<option value="Njemačka,75">Njemačka (jaki)</option>
+<option value="Danska,95">Danska (najjači)</option>
+</select><br>
+<button class="crveni" style="width:90%;font-size:22px;margin-top:8px" onclick="igraj()">▶️ IGRAJ - ODMAH IZVJEŠĆE!</button>
+
+<div id="izvjesce">Ovdje će doći izvješće...</div>
+
+<script>
+let rep = 70;
+let novac = 1000;
+let pozvani = [];
+
+let pool = [
+  {ime:"Domagoj Duvnjak", snaga:85, repka:"HRV"},
+  {ime:"Luka Cindrić", snaga:82, repka:"HRV"},
+  {ime:"Ivan Martinović", snaga:80, repka:"HRV"},
+  {ime:"Filip Glavaš", snaga:78, repka:"HRV"},
+  {ime:"Mathias Gidsel", snaga:99, repka:"DAN"},
+  {ime:"Simon Pytlick", snaga:97, repka:"DAN"},
+  {ime:"Dika Mem", snaga:95, repka:"FRA"},
+  {ime:"Zoran Majmunović", snaga:25, repka:"ZELENI OTOCI"},
+];
+
+function prikazi(){
+  document.getElementById('rep').innerText = rep;
+  document.getElementById('novac').innerText = novac;
+  document.getElementById('broj').innerText = pozvani.length;
+  let html = "";
+  pool.forEach((ig,i)=>{
+    let jePozvan = pozvani.includes(ig.ime);
+    html += `<div class="kartica">${ig.ime} - Snaga: ${ig.snaga} - ${ig.repka} ${jePozvan ? "✅ U REPKI" : ""}<br><button class="zeleni" onclick="pozovi(${i})" ${jePozvan?"disabled":""}>📞 POZOVI</button></div>`;
+  });
+  document.getElementById('igraci').innerHTML = html;
+}
+
+function pozovi(i){
+  let ig = pool[i];
+  if(pozvani.length >= 7){ alert("Već imaš 7 igrača!"); return; }
+  // LOGIKA ODBIJANJA
+  if(ig.snaga - rep > 15){
+    alert("❌ " + ig.ime + " TE JE ODBIO!\n\n'" + ig.ime + ": Ne hvala, prejak sam za vas. Kad budete jači, zovite me.'\n\nTvoja reputacija je " + rep + ", a on ima snagu " + ig.snaga + ". Trebaš biti jači!");
+    return;
+  }
+  if(ig.snaga - rep > 5 && Math.random() < 0.5){
+    alert("🤔 " + ig.ime + " razmišlja... 'Hmm, niste baš jaki... ali ajde, doći ću!'");
+  }
+  pozvani.push(ig.ime);
+  document.getElementById('izvjesce').innerText = "✅ " + ig.ime + " JE PRIHVATIO POZIV U HRVATSKU REPKU!";
+  prikazi();
+}
+
+function kupi(tip,cijena){
+  if(novac < cijena){ alert("Nemaš novca!"); return; }
+  novac -= cijena;
+  if(tip=='stadion') rep += 10;
+  if(tip=='trening') rep += 8;
+  if(tip=='dvorana') rep += 5;
+  document.getElementById('izvjesce').innerText = "🏟️ Unaprijedio si " + tip + "! Reputacija ti je sad " + rep + ". Sad će te i Gidsel ozbiljnije shvatiti!";
+  prikazi();
+}
+
+function igraj(){
+  if(pozvani.length < 3){ alert("Pozovi barem 3 igrača prvo!"); return; }
+  let protiv = document.getElementById('protivnik').value.split(",");
+  let imeProt = protiv[0];
+  let snagaProt = parseInt(protiv[1]);
+  let nasaSnaga = rep + pozvani.length * 3 + Math.floor(Math.random()*15);
+  let goloviMi = Math.floor(nasaSnaga/3 + Math.random()*5);
+  let goloviOni = Math.floor(snagaProt/3 + Math.random()*5);
+  let pobjeda = goloviMi > goloviOni;
+  let zarada = pobjeda ? 600 : 200;
+  novac += zarada;
+  if(pobjeda) rep += 3;
+
+  let iz = "📋 IZVJEŠĆE - HRVATSKA vs " + imeProt + "\n";
+  iz += "REZULTAT: " + goloviMi + " : " + goloviOni + "\n";
+  iz += pobjeda ? "🏆 POBJEDA! OLEEE!\n" : "❌ PORAZ! Trening!\n";
+  iz += "\nSTRELCI:\n";
+  pozvani.forEach(im=>{
+    iz += "- " + im + ": " + Math.floor(Math.random()*6) + " golova\n";
+  });
+  iz += "\nZARADA: +" + zarada + "€\n";
+  iz += "NOVA REPUTACIJA: " + rep + "\n";
+  iz += pobjeda ? "\nNavijači pjevaju: I NA TLU! I NA NEBU!" : "\nNavijači šute...";
+  document.getElementById('izvjesce').innerText = iz;
+  prikazi();
+}
+prikazi();
+</script>
+</body>
+</html>
